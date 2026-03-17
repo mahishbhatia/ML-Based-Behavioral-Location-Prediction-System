@@ -1,0 +1,31 @@
+student_id,student_name,group_id,mentor_id,mentor_name,student_phone,student_email,mentor_phone,mentor_email
+S01,Vikrant Raj,G1,M01,Dr. K.C Tripathi,-7958682755,aarav.s01@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S02,Mahish Bhatia,G1,M01,Dr. K.C Tripathi,-7599310734,diya.s02@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S03,Saksham,G1,M01,Dr. K.C Tripathi,-7440213324,rohan.s03@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S04,Veeraj Ghalyan,G1,M01,Dr. K.C Tripathi,-9906402066,meera.s04@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S05,Ujjwal,G1,M01,Dr. K.C Tripathi,-9342331353,karan.s05@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S06,Parth,G1,M01,Dr. K.C Tripathi,-7373399335,ananya.s06@student.college.edu,-9746317122,rajesh.verma@faculty.college.edu
+S07,Vidhi Aggarwal,G2,M02,Mr. Ajay Kaushik,-9536145934,ishaan.s07@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S08,Riya,G2,M02,Mr. Ajay Kaushik,-8812140350,priya.s08@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S09,Sakshi,G2,M02,Mr. Ajay Kaushik,-7136505496,arjun.s09@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S10,Sheen,G2,M02,Mr. Ajay Kaushik,-7127978003,sneha.s10@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S11,Madhavi,G2,M02,Mr. Ajay Kaushik,-7402417919,rahul.s11@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S12,Akansha,G2,M02,Mr. Ajay Kaushik,-7939042864,tanvi.s12@student.college.edu,-7478163236,priya.nair@faculty.college.edu
+S13,Sanyam Chaabra,G3,M03,Dr. Soumi Ghosh,-7999270845,dev.s13@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S14,Raunak,G3,M03,Dr. Soumi Ghosh,-9170484342,riya.s14@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S15,Hitesh Kumar,G3,M03,Dr. Soumi Ghosh,-9585650665,aditya.s15@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S16,Tushar Verma,G3,M03,Dr. Soumi Ghosh,-7113971032,pooja.s16@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S17,Vidhit Dutta,G3,M03,Dr. Soumi Ghosh,-9410529099,nikhil.s17@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S18,Rtajeet,G3,M03,Dr. Soumi Ghosh,-7854001102,simran.s18@student.college.edu,-7107420278,arun.mehta@faculty.college.edu
+S19,Lavanya,G4,M04,Ms. Vaishali Goel,-9791232302,harsh.s19@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S20,Yukta,G4,M04,Ms. Vaishali Goel,-9340505755,kavya.s20@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S21,Jayant Arora,G4,M04,Ms. Vaishali Goel,-8801823817,siddharth.s21@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S22,Aditya Kumar Yadav,G4,M04,Ms. Vaishali Goel,-7946785157,aarohi.s22@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S23,Nitin Singh Bhandari,G4,M04,Ms. Vaishali Goel,-8929338063,parth.s23@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S24,Yashvika,G4,M04,Ms. Vaishali Goel,-9530876753,kritika.s24@student.college.edu,-8181241852,sneha.kulkarni@faculty.college.edu
+S25,Hansika,G5,M05,Dr. Deepika Bansal,-8194819893,yash.s25@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu
+S26,Shivam Raghuvanshi,G5,M05,Dr. Deepika Bansal,-7027911876,nisha.s26@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu
+S27,Vansh Khatri,G5,M05,Dr. Deepika Bansal,-7685731433,aakash.s27@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu
+S28,Priyanshu Sharma,G5,M05,Dr. Deepika Bansal,-9998485791,trisha.s28@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu
+S29,Tejas Bhardwaj,G5,M05,Dr. Deepika Bansal,-8815114934,manav.s29@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu
+S30,Divyansh,G5,M05,Dr. Deepika Bansal,-8461364763,lakshmi.s30@student.college.edu,-8051802421,vikram.joshi@faculty.college.edu

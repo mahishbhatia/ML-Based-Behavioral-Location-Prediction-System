@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>CampusTrack — Location & Availability Prediction</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+<style>
+/* ── RESET & VARIABLES ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:         #0a0e1a;
+  --surface:    #111827;
+  --surface2:   #1a2235;
+  --border:     rgba(255,255,255,0.08);
+  --text:       #f0f4ff;
+  --muted:      #8492a6;
+  --accent1:    #6c63ff;
+  --accent2:    #ff6584;
+  --accent3:    #43e97b;
+  --accent4:    #f7971e;
+  --student-a:  #6c63ff;
+  --mentor-a:   #ff6584;
+  --glow1:      rgba(108,99,255,0.25);
+  --glow2:      rgba(255,101,132,0.25);
+  --radius:     16px;
+  --radius-sm:  10px;
+  --font-head:  'Syne', sans-serif;
+  --font-body:  'DM Sans', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── BACKGROUND ORBS ───────────────────────────────────── */
+.bg-orbs {
+  position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+}
+.orb {
+  position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.18;
+  animation: drift 12s ease-in-out infinite alternate;
+}
+.orb1 { width: 500px; height: 500px; background: var(--accent1); top: -100px; left: -100px; animation-delay: 0s; }
+.orb2 { width: 400px; height: 400px; background: var(--accent2); bottom: -100px; right: -100px; animation-delay: -4s; }
+.orb3 { width: 300px; height: 300px; background: var(--accent3); top: 50%; left: 40%; animation-delay: -8s; }
+
+@keyframes drift {
+  from { transform: translate(0,0) scale(1); }
+  to   { transform: translate(40px, 30px) scale(1.1); }
+}
+
+/* ── LAYOUT ────────────────────────────────────────────── */
+#app { position: relative; z-index: 1; }
+
+/* ── LOGIN SCREEN ──────────────────────────────────────── */
+#login-screen {
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 2rem;
+  animation: fadeIn 0.6s ease;
+}
+
+.brand {
+  text-align: center; margin-bottom: 3rem;
+}
+.brand-icon {
+  width: 72px; height: 72px; border-radius: 20px;
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2rem; margin: 0 auto 1.2rem;
+  box-shadow: 0 0 40px var(--glow1);
+}
+.brand h1 {
+  font-family: var(--font-head);
+  font-size: 2.4rem; font-weight: 800;
+  background: linear-gradient(90deg, #fff 0%, var(--accent1) 60%, var(--accent2) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.brand p {
+  color: var(--muted); font-size: 1rem; margin-top: 0.4rem;
+  font-weight: 300; letter-spacing: 0.02em;
+}
+
+.role-cards {
+  display: flex; gap: 1.5rem; flex-wrap: wrap; justify-content: center;
+  margin-bottom: 2.5rem;
+}
+
+.role-card {
+  width: 220px; padding: 2rem 1.5rem;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  background: var(--surface);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.role-card::before {
+  content: ''; position: absolute; inset: 0;
+  opacity: 0; transition: opacity 0.25s;
+}
+.role-card.student::before { background: linear-gradient(135deg, var(--glow1), transparent); }
+.role-card.mentor::before  { background: linear-gradient(135deg, var(--glow2), transparent); }
+.role-card:hover::before, .role-card.selected::before { opacity: 1; }
+
+.role-card.selected.student { border-color: var(--accent1); box-shadow: 0 0 30px var(--glow1); }
+.role-card.selected.mentor  { border-color: var(--accent2); box-shadow: 0 0 30px var(--glow2); }
+.role-card:hover { transform: translateY(-4px); }
+
+.role-card .icon { font-size: 2.5rem; margin-bottom: 1rem; }
+.role-card h3 { font-family: var(--font-head); font-weight: 700; font-size: 1.2rem; margin-bottom: 0.4rem; }
+.role-card p  { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+
+.login-form {
+  width: 100%; max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  animation: slideUp 0.3s ease;
+}
+.login-form h3 {
+  font-family: var(--font-head); font-size: 1.1rem; font-weight: 700;
+  margin-bottom: 1.2rem; color: var(--muted);
+  text-transform: uppercase; letter-spacing: 0.1em; font-size: 0.8rem;
+}
+
+.form-group { margin-bottom: 1.2rem; }
+.form-group label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+.form-group select, .form-group input {
+  width: 100%; padding: 0.75rem 1rem;
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius: var(--radius-sm); color: var(--text);
+  font-family: var(--font-body); font-size: 0.95rem;
+  outline: none; transition: border-color 0.2s;
+  appearance: none;
+}
+.form-group select:focus, .form-group input:focus {
+  border-color: var(--accent1);
+}
+.form-group select option { background: var(--surface2); }
+
+.btn-primary {
+  width: 100%; padding: 0.9rem;
+  border: none; border-radius: var(--radius-sm);
+  background: linear-gradient(135deg, var(--accent1), #8b5cf6);
+  color: #fff; font-family: var(--font-head);
+  font-size: 1rem; font-weight: 700;
+  cursor: pointer; letter-spacing: 0.03em;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 20px var(--glow1);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 30px var(--glow1); }
+.btn-primary:active { transform: translateY(0); }
+
+.btn-primary.mentor-btn {
+  background: linear-gradient(135deg, var(--accent2), #f97316);
+  box-shadow: 0 4px 20px var(--glow2);
+}
+.btn-primary.mentor-btn:hover { box-shadow: 0 8px 30px var(--glow2); }
+
+/* ── DASHBOARD COMMON ──────────────────────────────────── */
+#dashboard { display: none; min-height: 100vh; padding: 0; animation: fadeIn 0.5s ease; }
+
+.topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1rem 2rem;
+  background: rgba(17,24,39,0.8);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 100;
+}
+.topbar-brand { display: flex; align-items: center; gap: 0.75rem; }
+.topbar-brand .mini-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent1), var(--accent2));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.1rem;
+}
+.topbar-brand span {
+  font-family: var(--font-head); font-weight: 800; font-size: 1.1rem;
+  background: linear-gradient(90deg, #fff, var(--accent1));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.topbar-user { display: flex; align-items: center; gap: 1rem; }
+.user-badge {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.4rem 1rem; border-radius: 50px;
+  font-size: 0.85rem; font-weight: 500;
+}
+.user-badge.student { background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3); }
+.user-badge.mentor  { background: rgba(255,101,132,0.15); border: 1px solid rgba(255,101,132,0.3); }
+.user-badge .dot { width: 8px; height: 8px; border-radius: 50%; }
+.user-badge.student .dot { background: var(--accent1); box-shadow: 0 0 8px var(--accent1); }
+.user-badge.mentor  .dot { background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+.btn-logout {
+  padding: 0.4rem 1rem; border-radius: 50px;
+  border: 1px solid var(--border); background: transparent;
+  color: var(--muted); font-family: var(--font-body);
+  font-size: 0.8rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-logout:hover { border-color: var(--accent2); color: var(--accent2); }
+
+.dashboard-content { padding: 2rem; max-width: 1100px; margin: 0 auto; }
+
+/* ── PREDICT PANEL ─────────────────────────────────────── */
+.predict-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  margin-bottom: 2rem;
+}
+.panel-title {
+  font-family: var(--font-head); font-size: 1rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.1em;
+  color: var(--muted); margin-bottom: 1.4rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.panel-title::before {
+  content: ''; width: 3px; height: 16px; border-radius: 2px;
+  background: linear-gradient(var(--accent1), var(--accent2));
+}
+
+.predict-controls {
+  display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end;
+}
+.predict-controls .form-group { flex: 1; min-width: 140px; margin-bottom: 0; }
+
+.btn-predict {
+  padding: 0.75rem 2rem; border: none; border-radius: var(--radius-sm);
+  font-family: var(--font-head); font-weight: 700; font-size: 0.95rem;
+  cursor: pointer; transition: all 0.2s; white-space: nowrap;
+  letter-spacing: 0.03em;
+}
+.btn-predict.student-predict {
+  background: linear-gradient(135deg, var(--accent1), #8b5cf6);
+  color: #fff; box-shadow: 0 4px 16px var(--glow1);
+}
+.btn-predict.mentor-predict {
+  background: linear-gradient(135deg, var(--accent2), #f97316);
+  color: #fff; box-shadow: 0 4px 16px var(--glow2);
+}
+.btn-predict:hover { transform: translateY(-2px); }
+
+/* ── RESULT CARD ───────────────────────────────────────── */
+.result-card {
+  margin-top: 1.5rem; padding: 1.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: none; animation: slideUp 0.3s ease;
+}
+.result-card.show { display: block; }
+
+.result-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+.result-avatar {
+  width: 48px; height: 48px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.5rem; flex-shrink: 0;
+}
+.result-avatar.student { background: rgba(108,99,255,0.2); }
+.result-avatar.mentor  { background: rgba(255,101,132,0.2); }
+.result-name { font-family: var(--font-head); font-weight: 700; font-size: 1.1rem; }
+.result-sub  { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+.result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; }
+.result-item {
+  background: rgba(255,255,255,0.04);
+  border-radius: var(--radius-sm); padding: 1rem;
+  border: 1px solid var(--border);
+}
+.result-item .label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.4rem; }
+.result-item .value { font-family: var(--font-head); font-size: 1rem; font-weight: 700; }
+.result-item .value.location { color: var(--accent3); }
+
+.confidence-bar {
+  height: 4px; border-radius: 2px;
+  background: var(--border); margin-top: 0.6rem; overflow: hidden;
+}
+.confidence-fill {
+  height: 100%; border-radius: 2px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent3));
+  transition: width 0.8s ease;
+}
+
+/* ── AVAILABILITY BADGE ────────────────────────────────── */
+.avail-badge {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  padding: 0.35rem 0.9rem; border-radius: 50px;
+  font-size: 0.85rem; font-weight: 600;
+}
+.avail-badge.available     { background: rgba(67,233,123,0.15); color: #43e97b; border: 1px solid rgba(67,233,123,0.3); }
+.avail-badge.busy          { background: rgba(255,101,132,0.15); color: #ff6584; border: 1px solid rgba(255,101,132,0.3); }
+.avail-badge.probably_busy { background: rgba(247,151,30,0.15);  color: #f7971e; border: 1px solid rgba(247,151,30,0.3); }
+.avail-badge.off_campus    { background: rgba(132,146,166,0.15); color: #8492a6; border: 1px solid rgba(132,146,166,0.3); }
+
+/* ── STUDENTS GRID (mentor view) ───────────────────────── */
+.section-title {
+  font-family: var(--font-head); font-size: 1.4rem; font-weight: 800;
+  margin-bottom: 1.5rem;
+  display: flex; align-items: center; gap: 0.8rem;
+}
+.section-title .count {
+  background: rgba(255,101,132,0.15); color: var(--accent2);
+  border: 1px solid rgba(255,101,132,0.3);
+  border-radius: 50px; padding: 0.2rem 0.7rem;
+  font-size: 0.8rem; font-weight: 600;
+}
+
+.students-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.2rem; margin-bottom: 2rem; }
+
+.student-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.4rem;
+  transition: all 0.2s; position: relative; overflow: hidden;
+}
+.student-card:hover { transform: translateY(-3px); border-color: rgba(108,99,255,0.3); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+.student-card::after {
+  content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, var(--accent1), var(--accent2));
+  opacity: 0; transition: opacity 0.2s;
+}
+.student-card:hover::after { opacity: 1; }
+
+.sc-header { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 1rem; }
+.sc-avatar {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent1), #8b5cf6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1rem; font-weight: 700; color: #fff;
+  font-family: var(--font-head); flex-shrink: 0;
+}
+.sc-name { font-family: var(--font-head); font-weight: 700; font-size: 0.95rem; }
+.sc-id   { color: var(--muted); font-size: 0.8rem; margin-top: 0.1rem; }
+
+.sc-interest {
+  font-size: 0.78rem; color: var(--accent1);
+  background: rgba(108,99,255,0.1); border: 1px solid rgba(108,99,255,0.2);
+  border-radius: 50px; padding: 0.2rem 0.7rem;
+  display: inline-block; margin-bottom: 1rem;
+}
+
+.sc-location {
+  display: flex; align-items: center; gap: 0.5rem;
+  padding: 0.6rem 0.8rem; border-radius: var(--radius-sm);
+  background: var(--surface2); border: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+.sc-location .loc-icon { font-size: 1rem; }
+.sc-location .loc-name { font-weight: 600; color: var(--accent3); flex: 1; }
+.sc-location .loc-conf { color: var(--muted); font-size: 0.75rem; }
+
+.sc-predict-btn {
+  width: 100%; margin-top: 0.8rem; padding: 0.6rem;
+  border: 1px solid rgba(108,99,255,0.3); border-radius: var(--radius-sm);
+  background: rgba(108,99,255,0.08); color: var(--accent1);
+  font-family: var(--font-head); font-size: 0.82rem; font-weight: 700;
+  cursor: pointer; transition: all 0.2s; letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.sc-predict-btn:hover { background: rgba(108,99,255,0.2); border-color: var(--accent1); }
+
+/* ── MENTOR INFO CARD (student view) ──────────────────── */
+.mentor-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 1.8rem;
+  margin-bottom: 2rem; position: relative; overflow: hidden;
+}
+.mentor-card::before {
+  content: ''; position: absolute; top: -40px; right: -40px;
+  width: 180px; height: 180px; border-radius: 50%;
+  background: radial-gradient(var(--glow2), transparent);
+  pointer-events: none;
+}
+.mc-header { display: flex; align-items: center; gap: 1.2rem; margin-bottom: 1.5rem; }
+.mc-avatar {
+  width: 60px; height: 60px; border-radius: 16px;
+  background: linear-gradient(135deg, var(--accent2), #f97316);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; flex-shrink: 0;
+  box-shadow: 0 0 20px var(--glow2);
+}
+.mc-name { font-family: var(--font-head); font-size: 1.2rem; font-weight: 800; }
+.mc-sub  { color: var(--muted); font-size: 0.85rem; margin-top: 0.2rem; }
+
+/* ── LOADING / ERROR ───────────────────────────────────── */
+.loading {
+  display: flex; align-items: center; gap: 0.8rem;
+  color: var(--muted); font-size: 0.9rem; padding: 1rem;
+}
+.spinner {
+  width: 18px; height: 18px; border: 2px solid var(--border);
+  border-top-color: var(--accent1); border-radius: 50%;
+  animation: spin 0.8s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.error-msg {
+  padding: 0.8rem 1rem; border-radius: var(--radius-sm);
+  background: rgba(255,101,132,0.1); border: 1px solid rgba(255,101,132,0.3);
+  color: var(--accent2); font-size: 0.85rem;
+}
+
+/* ── GREETING ──────────────────────────────────────────── */
+.greeting {
+  margin-bottom: 2rem;
+}
+.greeting h2 {
+  font-family: var(--font-head); font-size: 1.8rem; font-weight: 800;
+  margin-bottom: 0.3rem;
+}
+.greeting p { color: var(--muted); font-size: 0.9rem; }
+
+/* ── TRAITS PILLS ──────────────────────────────────────── */
+.traits { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.8rem; }
+.trait {
+  font-size: 0.75rem; padding: 0.2rem 0.65rem; border-radius: 50px;
+  background: rgba(255,255,255,0.06); border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+/* ── ANIMATIONS ────────────────────────────────────────── */
+@keyframes fadeIn  { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── RESPONSIVE ────────────────────────────────────────── */
+@media (max-width: 600px) {
+  .topbar { padding: 1rem; }
+  .dashboard-content { padding: 1rem; }
+  .predict-controls { flex-direction: column; }
+  .role-cards { flex-direction: column; align-items: center; }
+}
+
+/* ── LOCATION ICON MAP ─────────────────────────────────── */
+/* used via JS */
+</style>
+</head>
+<body>
+<div class="bg-orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<div id="app">
+
+  <!-- ══════════════════ LOGIN SCREEN ══════════════════ -->
+  <div id="login-screen">
+    <div class="brand">
+      <div class="brand-icon">🎓</div>
+      <h1>CampusTrack</h1>
+      <p>Predict · Locate · Connect</p>
+    </div>
+
+    <div class="role-cards">
+      <div class="role-card student" onclick="selectRole('student')">
+        <div class="icon">🧑‍💻</div>
+        <h3>Student</h3>
+        <p>Find your mentor, check their availability before you visit</p>
+      </div>
+      <div class="role-card mentor" onclick="selectRole('mentor')">
+        <div class="icon">👨‍🏫</div>
+        <h3>Mentor</h3>
+        <p>See where all your mentees are on campus right now</p>
+      </div>
+    </div>
+
+    <div class="login-form" id="login-form" style="display:none">
+      <h3>Select Your Profile</h3>
+      <div class="form-group">
+        <label id="person-label">Choose Student</label>
+        <select id="person-select"></select>
+      </div>
+      <div class="form-group">
+        <label>Day of Week</label>
+        <select id="login-day">
+          <option value="0">Monday</option>
+          <option value="1">Tuesday</option>
+          <option value="2">Wednesday</option>
+          <option value="3">Thursday</option>
+          <option value="4">Friday</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Current Hour</label>
+        <select id="login-hour">
+          <option value="8">8:00 AM</option><option value="9">9:00 AM</option>
+          <option value="10">10:00 AM</option><option value="11">11:00 AM</option>
+          <option value="12">12:00 PM</option><option value="13">1:00 PM</option>
+          <option value="14">2:00 PM</option><option value="15">3:00 PM</option>
+          <option value="16">4:00 PM</option>
+        </select>
+      </div>
+      <button class="btn-primary" id="login-btn" onclick="doLogin()">Enter Dashboard →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ DASHBOARD ══════════════════ -->
+  <div id="dashboard">
+    <div class="topbar">
+      <div class="topbar-brand">
+        <div class="mini-icon">🎓</div>
+        <span>CampusTrack</span>
+      </div>
+      <div class="topbar-user">
+        <div class="user-badge" id="user-badge">
+          <div class="dot"></div>
+          <span id="user-badge-name">—</span>
+        </div>
+        <button class="btn-logout" onclick="logout()">Logout</button>
+      </div>
+    </div>
+
+    <!-- STUDENT DASHBOARD -->
+    <div id="student-dashboard" style="display:none">
+      <div class="dashboard-content">
+        <div class="greeting">
+          <h2>👋 Hey, <span id="student-greeting-name"></span></h2>
+          <p>Check where your mentor is and if they're available to meet.</p>
+        </div>
+
+        <!-- Mentor card -->
+        <div class="mentor-card" id="mentor-info-card">
+          <div class="mc-header">
+            <div class="mc-avatar">👨‍🏫</div>
+            <div>
+              <div class="mc-name" id="mentor-name-display">—</div>
+              <div class="mc-sub" id="mentor-sub-display">Your assigned mentor</div>
+            </div>
+          </div>
+          <div id="mentor-prediction-result"></div>
+        </div>
+
+        <!-- Predict mentor -->
+        <div class="predict-panel">
+          <div class="panel-title">Locate My Mentor</div>
+          <div class="predict-controls">
+            <div class="form-group">
+              <label>Day</label>
+              <select id="s-day">
+                <option value="0">Monday</option><option value="1">Tuesday</option>
+                <option value="2">Wednesday</option><option value="3">Thursday</option>
+                <option value="4">Friday</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hour</label>
+              <select id="s-hour">
+                <option value="8">8 AM</option><option value="9">9 AM</option>
+                <option value="10">10 AM</option><option value="11">11 AM</option>
+                <option value="12">12 PM</option><option value="13">1 PM</option>
+                <option value="14">2 PM</option><option value="15">3 PM</option>
+                <option value="16">4 PM</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Mentor Teaching?</label>
+              <select id="s-has-class">
+                <option value="0">Not sure</option>
+                <option value="1">Yes, in class</option>
+              </select>
+            </div>
+            <button class="btn-predict mentor-predict" onclick="predictMentor()">🔍 Locate Mentor</button>
+          </div>
+          <div class="result-card" id="mentor-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MENTOR DASHBOARD -->
+    <div id="mentor-dashboard" style="display:none">
+      <div class="dashboard-content">
+        <div class="greeting">
+          <h2>📋 <span id="mentor-greeting-name"></span>'s Dashboard</h2>
+          <p>Track your mentees and predict where they are on campus.</p>
+        </div>
+
+        <!-- Quick predict own location -->
+        <div class="predict-panel">
+          <div class="panel-title">My Location Prediction</div>
+          <div class="predict-controls">
+            <div class="form-group">
+              <label>Day</label>
+              <select id="m-day">
+                <option value="0">Monday</option><option value="1">Tuesday</option>
+                <option value="2">Wednesday</option><option value="3">Thursday</option>
+                <option value="4">Friday</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Hour</label>
+              <select id="m-hour">
+                <option value="8">8 AM</option><option value="9">9 AM</option>
+                <option value="10">10 AM</option><option value="11">11 AM</option>
+                <option value="12">12 PM</option><option value="13">1 PM</option>
+                <option value="14">2 PM</option><option value="15">3 PM</option>
+                <option value="16">4 PM</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Am I Teaching?</label>
+              <select id="m-teaching">
+                <option value="0">No</option>
+                <option value="1">Yes — Lecture</option>
+              </select>
+            </div>
+            <button class="btn-predict mentor-predict" onclick="predictSelfMentor()">📍 Predict My Location</button>
+          </div>
+          <div class="result-card" id="self-mentor-result"></div>
+        </div>
+
+        <!-- Mentees grid -->
+        <div>
+          <div class="section-title">
+            My Mentees <span class="count" id="mentee-count">6</span>
+          </div>
+          <div class="students-grid" id="students-grid"></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end #dashboard -->
+</div><!-- end #app -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG — change this to your API URL
+// ═══════════════════════════════════════════════════════
+const API = 'http://localhost:8000';
+
+// ═══════════════════════════════════════════════════════
+//  STATIC DATA — matches your dataset exactly
+// ═══════════════════════════════════════════════════════
+const STUDENTS = [
+  {id:'S01',name:'Vikrant Raj',   group:'G1',interest:'Machine Learning',      behaviour:'punctual, library-goer',         group_enc:0},
+  {id:'S02',name:'Mahish Bhatia',     group:'G1',interest:'Web Development',        behaviour:'canteen-social, creative',        group_enc:0},
+  {id:'S03',name:'Saksham',     group:'G1',interest:'Competitive Programming',behaviour:'sports-active, disciplined',      group_enc:0},
+  {id:'S04',name:'Veeraj Ghalyan',    group:'G1',interest:'Cybersecurity',          behaviour:'late-starter, focused',           group_enc:0},
+  {id:'S05',name:'Ujjwal',    group:'G1',interest:'Cloud Computing',        behaviour:'punctual, research-oriented',     group_enc:0},
+  {id:'S06',name:'Parth',    group:'G1',interest:'Data Analytics',         behaviour:'library-goer, introverted',       group_enc:0},
+  {id:'S07',name:'Vidhi Aggarwal',   group:'G2',interest:'Artificial Intelligence',behaviour:'punctual, discussion-lover',      group_enc:1},
+  {id:'S08',name:'Riya',    group:'G2',interest:'Full Stack Development', behaviour:'creative, canteen-social',        group_enc:1},
+  {id:'S09',name:'Sakshi',    group:'G2',interest:'Networking',             behaviour:'sports-active, punctual',         group_enc:1},
+  {id:'S10',name:'Sheen',   group:'G2',interest:'Database Management',    behaviour:'library-goer, focused',           group_enc:1},
+  {id:'S11',name:'Madhavi',  group:'G2',interest:'Game Development',       behaviour:'late-starter, creative',          group_enc:1},
+  {id:'S12',name:'Akansha',    group:'G2',interest:'UI/UX Design',           behaviour:'canteen-social, introverted',     group_enc:1},
+  {id:'S13',name:'Sanyam Chaabra',   group:'G3',interest:'Machine Learning',       behaviour:'disciplined, research-oriented',  group_enc:2},
+  {id:'S14',name:'Raunak',    group:'G3',interest:'Mobile App Dev',         behaviour:'punctual, creative',              group_enc:2},
+  {id:'S15',name:'Hitesh Kumar',   group:'G3',interest:'Cybersecurity',          behaviour:'sports-active, focused',          group_enc:2},
+  {id:'S16',name:'Tushar Verma',    group:'G3',interest:'Data Science',           behaviour:'library-goer, introverted',       group_enc:2},
+  {id:'S17',name:'Vidhit Dutta',  group:'G3',interest:'Cloud Computing',        behaviour:'canteen-social, punctual',        group_enc:2},
+  {id:'S18',name:'Rtajeet',   group:'G3',interest:'Natural Language Processing',behaviour:'research-oriented, library-goer',group_enc:2},
+  {id:'S19',name:'Lavanya',   group:'G4',interest:'Blockchain',             behaviour:'punctual, focused',               group_enc:3},
+  {id:'S20',name:'Yukta',      group:'G4',interest:'Artificial Intelligence',behaviour:'disciplined, research-oriented',  group_enc:3},
+  {id:'S21',name:'Jayant Arora', group:'G4',interest:'Competitive Programming',behaviour:'sports-active, late-starter',     group_enc:3},
+  {id:'S22',name:'Aditya Kumar Yadav',   group:'G4',interest:'Full Stack Development', behaviour:'creative, canteen-social',        group_enc:3},
+  {id:'S23',name:'Nitin Singh Bhandari',     group:'G4',interest:'Networking',             behaviour:'punctual, library-goer',          group_enc:3},
+  {id:'S24',name:'Yashvika',  group:'G4',interest:'Data Analytics',         behaviour:'introverted, focused',            group_enc:3},
+  {id:'S25',name:'Hansika',    group:'G5',interest:'Game Development',       behaviour:'sports-active, creative',         group_enc:4},
+  {id:'S26',name:'Shivam Raghuvanshi',group:'G5',interest:'Machine Learning',       behaviour:'punctual, research-oriented',     group_enc:4},
+  {id:'S27',name:'Vansh Khatri',   group:'G5',interest:'Web Development',        behaviour:'canteen-social, creative',        group_enc:4},
+  {id:'S28',name:'Priyanshu Sharma',group:'G5',interest:'UI/UX Design',           behaviour:'library-goer, introverted',       group_enc:4},
+  {id:'S29',name:'Tejas Bhardwaj',    group:'G5',interest:'Cybersecurity',          behaviour:'disciplined, focused',            group_enc:4},
+  {id:'S30',name:'Divyansh',   group:'G5',interest:'Data Science',           behaviour:'punctual, library-goer',          group_enc:4},
+];
+
+const MENTORS = [
+  {id:'M01',name:'Dr. K.C Tripathi',  group:'G1/G2',interest:'Algorithms & Competitive Programming',behaviour:'punctual, office-regular',       group_enc:0,mentees:['S01','S02','S03','S04','S05','S06']},
+  {id:'M02',name:'Mr. Ajay Kaushik',    group:'G2/G3',interest:'Databases & Cloud',                   behaviour:'library-goer, research-oriented', group_enc:1,mentees:['S07','S08','S09','S10','S11','S12']},
+  {id:'M03',name:'Dr. Soumi Ghosh',    group:'G3/G4',interest:'Networking & Security',               behaviour:'canteen-social, approachable',    group_enc:2,mentees:['S13','S14','S15','S16','S17','S18']},
+  {id:'M04',name:'Ms. Vaishali Goel',group:'G4/G5',interest:'AI & Machine Learning',              behaviour:'late-starter, research-oriented', group_enc:3,mentees:['S19','S20','S21','S22','S23','S24']},
+  {id:'M05',name:'Dr. Deepika Bansal',  group:'G5/G1',interest:'Full Stack & Agile',                 behaviour:'sports-active, punctual',         group_enc:4,mentees:['S25','S26','S27','S28','S29','S30']},
+];
+
+// Mentor lookup by student group
+const GROUP_MENTOR = {G1:'M01',G2:'M02',G3:'M03',G4:'M04',G5:'M05'};
+
+// Location icons
+const LOC_ICONS = {
+  classroom:'🏫', lab:'🔬', library:'📚', canteen:'🍽️',
+  'sports_gym':'⚽', hostel:'🏠', cabin:'🚪', department_office:'🏢', unknown:'📍'
+};
+
+// ═══════════════════════════════════════════════════════
+//  BEHAVIOUR → FEATURE FLAGS
+// ═══════════════════════════════════════════════════════
+function behaviourFlags(behaviour) {
+  const b = behaviour.toLowerCase();
+  return {
+    is_library_goer:       b.includes('library-goer')       ? 1 : 0,
+    is_sports_active:      b.includes('sports-active')       ? 1 : 0,
+    is_late_starter:       b.includes('late-starter')        ? 1 : 0,
+    is_canteen_social:     b.includes('canteen-social')      ? 1 : 0,
+    is_research_oriented:  b.includes('research-oriented')   ? 1 : 0,
+    is_introverted:        b.includes('introverted')         ? 1 : 0,
+    is_punctual:           b.includes('punctual')            ? 1 : 0,
+    is_creative:           b.includes('creative')            ? 1 : 0,
+    is_disciplined:        b.includes('disciplined')         ? 1 : 0,
+    is_office_regular:     b.includes('office-regular')      ? 1 : 0,
+    is_discussion_lover:   b.includes('discussion-lover')    ? 1 : 0,
+  };
+}
+
+function interestFlags(interest) {
+  const i = interest.toLowerCase();
+  return {
+    interest_ml_ai:       (i.includes('machine learning')||i.includes('artificial')||i.includes('nlp')) ? 1:0,
+    interest_web:         (i.includes('web')||i.includes('full stack')||i.includes('ui/ux'))            ? 1:0,
+    interest_security:    (i.includes('cybersecurity')||i.includes('blockchain'))                       ? 1:0,
+    interest_data:        (i.includes('data science')||i.includes('data analytics')||i.includes('database')) ? 1:0,
+    interest_networks:    (i.includes('networking')||i.includes('cloud'))                               ? 1:0,
+    interest_programming: (i.includes('competitive')||i.includes('game')||i.includes('mobile'))         ? 1:0,
+  };
+}
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let currentRole = null;
+let currentPerson = null;
+
+// ═══════════════════════════════════════════════════════
+//  LOGIN FLOW
+// ═══════════════════════════════════════════════════════
+function selectRole(role) {
+  currentRole = role;
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector(`.role-card.${role}`).classList.add('selected');
+
+  const form = document.getElementById('login-form');
+  form.style.display = 'block';
+  form.style.animation = 'slideUp 0.3s ease';
+
+  const label = document.getElementById('person-label');
+  const sel   = document.getElementById('person-select');
+  const btn   = document.getElementById('login-btn');
+
+  label.textContent = role === 'student' ? 'Choose Student' : 'Choose Mentor';
+  btn.className = `btn-primary ${role === 'mentor' ? 'mentor-btn' : ''}`;
+
+  sel.innerHTML = '';
+  const list = role === 'student' ? STUDENTS : MENTORS;
+  list.forEach(p => {
+    const o = document.createElement('option');
+    o.value = p.id;
+    o.textContent = `${p.id} — ${p.name}`;
+    sel.appendChild(o);
+  });
+}
+
+function doLogin() {
+  const pid  = document.getElementById('person-select').value;
+  const day  = parseInt(document.getElementById('login-day').value);
+  const hour = parseInt(document.getElementById('login-hour').value);
+
+  currentPerson = currentRole === 'student'
+    ? STUDENTS.find(s => s.id === pid)
+    : MENTORS.find(m => m.id === pid);
+
+  // Set day/hour in dashboard selects
+  ['s-day','m-day'].forEach(id => { const el=document.getElementById(id); if(el) el.value=day; });
+  ['s-hour','m-hour'].forEach(id => { const el=document.getElementById(id); if(el) el.value=hour; });
+
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+
+  const badge = document.getElementById('user-badge');
+  badge.className = `user-badge ${currentRole}`;
+  document.getElementById('user-badge-name').textContent = currentPerson.name;
+
+  if (currentRole === 'student') showStudentDashboard();
+  else                           showMentorDashboard();
+}
+
+function logout() {
+  currentRole = null; currentPerson = null;
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('login-screen').style.display = 'flex';
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('login-form').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+//  STUDENT DASHBOARD
+// ═══════════════════════════════════════════════════════
+function showStudentDashboard() {
+  document.getElementById('student-dashboard').style.display = 'block';
+  document.getElementById('mentor-dashboard').style.display  = 'none';
+  document.getElementById('student-greeting-name').textContent = currentPerson.name.split(' ')[0];
+
+  const mentorId = GROUP_MENTOR[currentPerson.group];
+  const mentor   = MENTORS.find(m => m.id === mentorId);
+
+  document.getElementById('mentor-name-display').textContent = mentor.name;
+  document.getElementById('mentor-sub-display').textContent  = `Group ${currentPerson.group} · ${mentor.interest}`;
+}
+
+async function predictMentor() {
+  const mentorId = GROUP_MENTOR[currentPerson.group];
+  const mentor   = MENTORS.find(m => m.id === mentorId);
+  const day      = parseInt(document.getElementById('s-day').value);
+  const hour     = parseInt(document.getElementById('s-hour').value);
+  const hasClass = parseInt(document.getElementById('s-has-class').value);
+
+  const resultEl = document.getElementById('mentor-result');
+  resultEl.className = 'result-card show';
+  resultEl.innerHTML = `<div class="loading"><div class="spinner"></div> Predicting mentor location...</div>`;
+
+  const bFlags = behaviourFlags(mentor.behaviour);
+  const iFlags = interestFlags(mentor.interest);
+
+  const body = {
+    person_id: mentor.id,
+    hour, day_of_week: day,
+    group_enc: mentor.group_enc,
+    exam_week: 0,
+    has_class: hasClass, has_lab: 0, is_lunch: hour===12?1:0,
+    is_office_hour: 0, is_informal: 0, is_admin: 0, is_absent: 0,
+    ...bFlags,
+    ...iFlags,
+  };
+
+  try {
+    const res  = await fetch(`${API}/predict/mentor`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+    renderMentorResult(resultEl, data, 'mentor');
+  } catch(e) {
+    resultEl.innerHTML = `<div class="error-msg">⚠️ Could not connect to API. Make sure <code>uvicorn api:app</code> is running at ${API}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  MENTOR DASHBOARD
+// ═══════════════════════════════════════════════════════
+function showMentorDashboard() {
+  document.getElementById('mentor-dashboard').style.display = 'block';
+  document.getElementById('student-dashboard').style.display = 'none';
+  document.getElementById('mentor-greeting-name').textContent = currentPerson.name.replace('Dr. ','');
+
+  const grid = document.getElementById('students-grid');
+  grid.innerHTML = '';
+  document.getElementById('mentee-count').textContent = currentPerson.mentees.length;
+
+  currentPerson.mentees.forEach(sid => {
+    const s = STUDENTS.find(x => x.id === sid);
+    if (!s) return;
+    const initials = s.name.split(' ').map(n=>n[0]).join('').substring(0,2);
+    const traits   = s.behaviour.split(',').map(t => `<span class="trait">${t.trim()}</span>`).join('');
+
+    const card = document.createElement('div');
+    card.className = 'student-card';
+    card.innerHTML = `
+      <div class="sc-header">
+        <div class="sc-avatar">${initials}</div>
+        <div>
+          <div class="sc-name">${s.name}</div>
+          <div class="sc-id">${s.id} · ${s.group}</div>
+        </div>
+      </div>
+      <div class="sc-interest">${s.interest}</div>
+      <div class="traits">${traits}</div>
+      <div class="sc-location" id="loc-${s.id}" style="margin-top:0.8rem">
+        <span class="loc-icon">📍</span>
+        <span class="loc-name">Not predicted yet</span>
+        <span class="loc-conf"></span>
+      </div>
+      <button class="sc-predict-btn" onclick="predictStudent('${s.id}')">Predict Location</button>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+async function predictStudent(sid) {
+  const s    = STUDENTS.find(x => x.id === sid);
+  const day  = parseInt(document.getElementById('m-day').value);
+  const hour = parseInt(document.getElementById('m-hour').value);
+
+  const locEl = document.getElementById(`loc-${sid}`);
+  locEl.innerHTML = `<div class="spinner" style="width:14px;height:14px;border-width:2px;flex-shrink:0"></div> <span style="color:var(--muted);font-size:0.85rem">Predicting...</span>`;
+
+  const bFlags = behaviourFlags(s.behaviour);
+  const iFlags = interestFlags(s.interest);
+
+  const body = {
+    person_id: s.id,
+    hour, day_of_week: day,
+    group_enc: s.group_enc,
+    exam_week: 0,
+    has_class: (hour<=11&&hour>=8)?1:0,
+    has_lab: 0, is_lunch: hour===12?1:0,
+    is_sports: 0, is_self_study: 0, is_absent: 0,
+    ...bFlags,
+    ...iFlags,
+  };
+
+  try {
+    const res  = await fetch(`${API}/predict/student`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const icon = LOC_ICONS[data.predicted_location] || '📍';
+    locEl.innerHTML = `
+      <span class="loc-icon">${icon}</span>
+      <span class="loc-name">${data.predicted_location.replace('_',' ')}</span>
+      <span class="loc-conf">${data.confidence}%</span>
+    `;
+  } catch(e) {
+    locEl.innerHTML = `<span style="color:var(--accent2);font-size:0.8rem">⚠️ API offline</span>`;
+  }
+}
+
+async function predictAllStudents() {
+  for (const sid of currentPerson.mentees) {
+    await predictStudent(sid);
+  }
+}
+
+async function predictSelfMentor() {
+  const day      = parseInt(document.getElementById('m-day').value);
+  const hour     = parseInt(document.getElementById('m-hour').value);
+  const teaching = parseInt(document.getElementById('m-teaching').value);
+
+  const resultEl = document.getElementById('self-mentor-result');
+  resultEl.className = 'result-card show';
+  resultEl.innerHTML = `<div class="loading"><div class="spinner"></div> Predicting your location...</div>`;
+
+  const bFlags = behaviourFlags(currentPerson.behaviour);
+  const iFlags = interestFlags(currentPerson.interest);
+
+  const body = {
+    person_id: currentPerson.id,
+    hour, day_of_week: day,
+    group_enc: currentPerson.group_enc,
+    exam_week: 0,
+    has_class: teaching, has_lab: 0,
+    is_lunch: hour===12?1:0,
+    is_office_hour: 0, is_informal: 0, is_admin: 0, is_absent: 0,
+    ...bFlags,
+    ...iFlags,
+  };
+
+  try {
+    const res  = await fetch(`${API}/predict/mentor`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    renderMentorResult(resultEl, data, 'mentor');
+  } catch(e) {
+    resultEl.innerHTML = `<div class="error-msg">⚠️ Could not connect to API at ${API}</div>`;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  RENDER HELPERS
+// ═══════════════════════════════════════════════════════
+function renderMentorResult(el, data, role) {
+  const icon   = LOC_ICONS[data.predicted_location] || '📍';
+  const avail  = data.availability || '';
+  const aEmoji = data.availability_emoji || '⚫';
+  const aLabel = data.availability_label || avail;
+  const aClass = avail.replace('-','_');
+
+  el.className = 'result-card show';
+  el.innerHTML = `
+    <div class="result-header">
+      <div class="result-avatar ${role}">${icon}</div>
+      <div>
+        <div class="result-name">${data.name}</div>
+        <div class="result-sub">${data.input_day} · ${data.input_hour}:00</div>
+      </div>
+    </div>
+    <div class="result-grid">
+      <div class="result-item">
+        <div class="label">📍 Location</div>
+        <div class="value location">${icon} ${data.predicted_location.replace(/_/g,' ')}</div>
+      </div>
+      <div class="result-item">
+        <div class="label">🟢 Availability</div>
+        <div class="value"><span class="avail-badge ${aClass}">${aEmoji} ${aLabel}</span></div>
+      </div>
+      <div class="result-item">
+        <div class="label">📊 Confidence</div>
+        <div class="value">${data.confidence}%</div>
+        <div class="confidence-bar"><div class="confidence-fill" style="width:${data.confidence}%"></div></div>
+      </div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+//  PREDICT ALL on day/hour change for mentor dashboard
+// ═══════════════════════════════════════════════════════
+['m-day','m-hour'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', () => {
+    if (currentRole === 'mentor' && currentPerson) {
+      // Reset all location displays
+      currentPerson.mentees.forEach(sid => {
+        const el = document.getElementById(`loc-${sid}`);
+        if (el) el.innerHTML = `<span class="loc-icon">📍</span><span class="loc-name" style="color:var(--muted)">Click predict</span><span class="loc-conf"></span>`;
+      });
+    }
+  });
+});
+</script>
+</body>
+</html>
