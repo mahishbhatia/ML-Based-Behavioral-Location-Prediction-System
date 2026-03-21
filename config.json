@@ -1,8 +1,0 @@
-{
-  "mentor_model":        "mentor_model.pkl",
-  "student_model":       "student_model.pkl",
-  "label_maps":          "label_maps.json",
-  "mentor_student_map":  "mentor_student_map.json",
-  "student_mentor_map":  "student_mentor_map.json",
-  "feature_importances": "feature_importances.json"
-}
