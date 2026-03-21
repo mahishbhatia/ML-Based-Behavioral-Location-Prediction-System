@@ -1,0 +1,62 @@
+{
+  "M01": {
+    "mentor_name": "Dr. K.C Tripathi",
+    "group": "G1",
+    "students": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06"
+    ]
+  },
+  "M02": {
+    "mentor_name": "Mr. Ajay Kaushik",
+    "group": "G2",
+    "students": [
+      "S07",
+      "S08",
+      "S09",
+      "S10",
+      "S11",
+      "S12"
+    ]
+  },
+  "M03": {
+    "mentor_name": "Dr. Soumi Ghosh",
+    "group": "G3",
+    "students": [
+      "S13",
+      "S14",
+      "S15",
+      "S16",
+      "S17",
+      "S18"
+    ]
+  },
+  "M04": {
+    "mentor_name": "Ms. Vaishali Goel",
+    "group": "G4",
+    "students": [
+      "S19",
+      "S20",
+      "S21",
+      "S22",
+      "S23",
+      "S24"
+    ]
+  },
+  "M05": {
+    "mentor_name": "Dr. Deepika Bansal",
+    "group": "G5",
+    "students": [
+      "S25",
+      "S26",
+      "S27",
+      "S28",
+      "S29",
+      "S30"
+    ]
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "S01": {
+    "student_name": "Vikrant Raj",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S02": {
+    "student_name": "Mahish Bhatia",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S03": {
+    "student_name": "Saksham",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S04": {
+    "student_name": "Veeraj Ghalyan",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S05": {
+    "student_name": "Ujjwal",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S06": {
+    "student_name": "Parth",
+    "mentor_id": "M01",
+    "group": "G1"
+  },
+  "S07": {
+    "student_name": "Vidhi Aggarwal",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S08": {
+    "student_name": "Riya",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S09": {
+    "student_name": "Sakshi",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S10": {
+    "student_name": "Sheen",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S11": {
+    "student_name": "Madhavi",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S12": {
+    "student_name": "Akansha",
+    "mentor_id": "M02",
+    "group": "G2"
+  },
+  "S13": {
+    "student_name": "Sanyam Chaabra",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S14": {
+    "student_name": "Raunak",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S15": {
+    "student_name": "Hitesh Kumar",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S16": {
+    "student_name": "Tushar Verma",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S17": {
+    "student_name": "Vidhit Dutta",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S18": {
+    "student_name": "Rtajeet",
+    "mentor_id": "M03",
+    "group": "G3"
+  },
+  "S19": {
+    "student_name": "Lavanya",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S20": {
+    "student_name": "Yukta",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S21": {
+    "student_name": "Jayant Arora",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S22": {
+    "student_name": "Aditya Kumar Yadav",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S23": {
+    "student_name": "Nitin Singh Bhandari",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S24": {
+    "student_name": "Yashvika",
+    "mentor_id": "M04",
+    "group": "G4"
+  },
+  "S25": {
+    "student_name": "Hansika",
+    "mentor_id": "M05",
+    "group": "G5"
+  },
+  "S26": {
+    "student_name": "Shivam Raghuvanshi",
+    "mentor_id": "M05",
+    "group": "G5"
+  },
+  "S27": {
+    "student_name": "Vansh Khatri",
+    "mentor_id": "M05",
+    "group": "G5"
+  },
+  "S28": {
+    "student_name": "Priyanshu Sharma",
+    "mentor_id": "M05",
+    "group": "G5"
+  },
+  "S29": {
+    "student_name": "Tejas Bhardwaj",
+    "mentor_id": "M05",
+    "group": "G5"
+  },
+  "S30": {
+    "student_name": "Divyansh",
+    "mentor_id": "M05",
+    "group": "G5"
+  }
+}
